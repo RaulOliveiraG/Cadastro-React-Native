@@ -1,0 +1,68 @@
+import { useNavigation } from '@react-navigation/native';
+import { View, FlatList, Alert } from 'react-native';
+import { ListItem, Avatar, Icon, Button } from 'react-native-elements';
+import react, {useContext} from 'react'
+import UsersContext from '../context/UsersContext'
+
+export default function UserList(props) {
+    const navigation = useNavigation();
+
+    const {state,dispatch} = useContext(UsersContext);
+
+    function confirmUserDeletion(user) {
+        Alert.alert('Excluir Usuário', `Deseja excluir o usuário ${user.name}?`, [
+        {
+            text: 'Sim',
+            onPress() {
+                dispatch({type: 'deleteUser', payload: user})
+            },
+        },
+        {
+            text: 'Não',
+        },
+        ]);
+    }
+
+  function getActions(user) {
+    return (
+      <View style={{ flexDirection: 'row' }}>
+        <Button
+          onPress={() => navigation.navigate('UserForm', user)}
+          type="clear"
+          icon={<Icon name="edit" size={25} color="orange" />}
+        />
+        <Button
+          onPress={() => confirmUserDeletion(user)}
+          type="clear"
+          icon={<Icon name="delete" size={25} color="red" />}
+        />
+      </View>
+    );
+  }
+
+  function getUserItem({ item: user }) {
+    return (
+      <ListItem
+        bottomDivider
+        onPress={() => navigation.navigate('UserForm', user)}
+      >
+        <Avatar source={{ uri: user.avatarUrl }} rounded />
+        <ListItem.Content>
+          <ListItem.Title>{user.name}</ListItem.Title>
+          <ListItem.Subtitle>{user.email}</ListItem.Subtitle>
+        </ListItem.Content>
+        {getActions(user)}
+      </ListItem>
+    );
+  }
+
+  return (
+    <View>
+      <FlatList
+        keyExtractor={user => user.id.toString()}
+        data={state.users}
+        renderItem={getUserItem}
+      />
+    </View>
+  );
+}
